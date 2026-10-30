@@ -211,6 +211,9 @@ Key results: the gap between your stats and the enemy's never changes joiner cho
 - [x] Wording pass on the live page (2026-10-30: Real gain, footer folded, sources line, both dates).
 - [x] Petra in PvP stays at full value; the page notes the turn 1 delay matters little over 20+ rounds (SE, 2026-10-30).
 - [ ] Gen 9 data (about 6 weeks out, SE 2026-10-30): add leads and joiners to heroes.json, set its `updated` date by hand (it sat at 10-25 through the 10-30 data change), rerun `node tools/build_likely.js`, `node --test tests/`. Next session starts here or at the Vivian test.
+- [ ] REVIEW (SE): look over Compare two joiner teams on the iPad (three columns from 900px, Compare below the teams under that).
+- [ ] Test: does the higher total really beat higher offense in battle? Same lead, troops and opponent: Team A vs Team B from the compare section, both sides of the report. Decides whether "Why defense may matter too" stays a hypothesis.
+- [ ] Watch: "Why defense may matter too" read as open once in a reused test tab on 2026-10-30, then closed after a fresh reload; cause not found. Fix only if it shows up in a normal browser.
 - [ ] The private claude.ai artifact (v60) is stale since the 2026-10-26 public release; the GitHub page is the one to share.
 - [ ] REVIEW (SE): look over the live page (https://somebodyelsegaming.github.io/ks-joiner-calc/) on the iPad; ISC-1, 3, 5, 6, 7, 8 stay open until then.
 - [ ] Leader data for Gen 1-8 came from kingshotdata.com wording; chance and turn-based leader skills are left out of the groups (id 'other') until someone publishes their ids.
