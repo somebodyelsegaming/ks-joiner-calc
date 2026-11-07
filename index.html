@@ -566,11 +566,10 @@ Them ÷1.25        1,500 ÷ 3,200 = 0.469   same result</pre>
     var bestBox = function (t) {
       var b = t.bestTotals, same = t.names.slice().sort().join() === t.best.slice().sort().join();
       var share = same ? 100 : t.totals.value / b.value * 100;
-      return '<div class="cmp-best"><div class="label">Best four for these lead heroes</div>' +
+      return '<div class="cmp-best"><div class="label">Potential best four for these lead heroes</div>' +
         '<div>' + t.best.map(esc).join(', ') + '</div>' +
-        '<div class="cmp-split"><span>Total</span><span class="val">' + x(b.value) + '</span><span>Offense</span><span class="val">' + x(b.dealt) + '</span>' +
-        (showDefense ? '<span>Defense</span><span class="val">' + x(b.taken) + '</span>' : '') + '</div>' +
-        '<div><b>' + t.name + ': ' + (same ? '100% (this is the best four)' : share.toFixed(1) + '% of best four') + '</b></div>' +
+        '<div class="cmp-split"><span>Total</span><span class="val">' + x(b.value) + '</span></div>' +
+        '<div><b>' + t.name + ': ' + (same ? '100% (this is the potential best four)' : share.toFixed(1) + '% of potential best') + '</b></div>' +
         (share > 100.05 ? '<p class="hint">Over 100%: this team uses heroes the best four leaves out (see Notes and assumptions).</p>' : '') + '</div>';
     };
     var leadPicks = function (t) {
