@@ -96,6 +96,7 @@ details .inner { padding: 0 18px 18px; display: grid; gap: 12px; }
 .cmp-team { border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: grid; gap: 10px; align-content: start; min-width: 0; }
 .cmp-team h3 { font-family: var(--display); font-size: 1.15rem; margin: 0; }
 .cmp-split { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; font-size: .95rem; }
+.cmp-leads { display: grid; gap: 6px; }
 .cmp-slot { display: grid; grid-template-columns: minmax(0, 1fr) 4.2em; gap: 10px; align-items: center; }
 .cmp-slot .val { text-align: right; }
 .cmp-reset { font: inherit; font-weight: 600; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); padding: 9px 16px; min-height: 44px; cursor: pointer; justify-self: start; }
@@ -225,7 +226,7 @@ Your stats are already fixed, so this page sets them aside.
   <details id="compare-sec">
     <summary>Compare two joiner teams</summary>
     <div class="inner">
-      <p class="hint">Both teams use the lead team, battle type and troop types picked above. Change any slot to match what you run; Reset goes back to that team's default.</p>
+      <p class="hint">Both teams start with the lead team picked above and use its battle type and troop types. Change any lead hero or joiner to match what you run; Reset goes back to that team's default.</p>
       <div class="cmp-grid" id="cmp-grid"></div>
       <details id="cmp-why">
         <summary>Why defense may matter too</summary>
@@ -525,20 +526,46 @@ Them ÷1.25        1,500 ÷ 3,200 = 0.469   same result</pre>
   // Team A starts as the best four (in the order shown there), team B as 2 Chenko + 2 Amane.
   // state.compare[key] is empty until someone edits that team.
   var CMP_B = ['Chenko', 'Chenko', 'Amane', 'Amane'];
+  // Each team's lead heroes: state.compareLeads[key] when set and still allowed, else the top lead team.
+  function compareLeads(key) {
+    var g = state.likelyGen || DEFAULT_GEN, mine = (state.compareLeads || {})[key] || [];
+    return state.leads.map(function (top, i) {
+      var ok = data.leaders.some(function (l) { return l.hero === mine[i] && l.class === CLASSES[i] && l.gen <= g; });
+      return ok ? mine[i] : top;
+    });
+  }
+  function bestNamesFor(leads, o) {
+    var top = C.bestLineups(data, leads, o, 4, 60)[0];
+    return top ? C.breakdown(data, leads, top.team, o).map(function (r) { return r.joiner.hero; }) : CMP_B;
+  }
+
   function renderCompare(top, o) {
     var bestNames = C.breakdown(data, state.leads, top.team, o).map(function (r) { return r.joiner.hero; });
     var teams = [
-      { key: 'a', name: 'Team A', fallback: bestNames },
+      { key: 'a', name: 'Team A' },
       { key: 'b', name: 'Team B', fallback: CMP_B }];
     var allowed = [C.NO_JOINER].concat(C.compareHeroes(data, o));
-    var showDefense = o.mode !== 'bear';
-    var active = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.cmp : null;
+    var showDefense = o.mode !== 'bear', g = state.likelyGen || DEFAULT_GEN;
+    var ds = document.activeElement && document.activeElement.dataset;
+    var active = ds && (ds.cmp ? ['cmp', ds.cmp] : ds.cmplead ? ['cmplead', ds.cmplead] : null);
     teams.forEach(function (t) {
+      t.leads = compareLeads(t.key);
+      t.ownLeads = t.leads.join() !== state.leads.join();
+      // Team A's default is the best four for its own lead heroes.
+      if (!t.fallback) t.fallback = t.ownLeads ? bestNamesFor(t.leads, o) : bestNames;
       t.team = C.compareTeam(data, state.compare[t.key], t.fallback, o);
       t.names = t.team.map(function (j) { return j.hero; });
-      t.isDefault = t.names.join() === t.fallback.join();
-      t.totals = C.compareTotals(data, state.leads, t.team, o);
+      t.isDefault = t.names.join() === t.fallback.join() && !t.ownLeads;
+      t.totals = C.compareTotals(data, t.leads, t.team, o);
     });
+    var leadPicks = function (t) {
+      return '<div class="cmp-leads">' + ['Infantry', 'Cavalry', 'Archer'].map(function (cls, i) {
+        var opt = data.leaders.filter(function (l) { return l.class === CLASSES[i] && l.gen <= g; }).map(function (l) {
+          return '<option value="' + esc(l.hero) + '"' + (l.hero === t.leads[i] ? ' selected' : '') + '>' + esc(l.hero) + '</option>';
+        }).join('');
+        return '<label class="pick"><span class="hint">' + cls + ' lead</span><select aria-label="' + t.name + ' ' + cls.toLowerCase() + ' lead" data-cmplead="' + t.key + i + '">' + opt + '</select></label>';
+      }).join('') + '</div>';
+    };
     $('cmp-grid').innerHTML = teams.map(function (t) {
       var slots = t.team.map(function (j, i) {
         var opt = allowed.map(function (c) {
@@ -547,20 +574,20 @@ Them ÷1.25        1,500 ÷ 3,200 = 0.469   same result</pre>
         }).join('');
         return '<div class="cmp-slot"><select aria-label="' + t.name + ' joiner ' + (i + 1) + '" data-cmp="' + t.key + i + '">' + opt + '</select><span class="val">' + pctAdded(t.totals.rows[i].value) + '</span></div>';
       }).join('');
-      return '<div class="cmp-team"><h3>' + t.name + '</h3>' +
-        '<div><span class="big">' + x(t.totals.value) + '</span> <span class="hint">total, on top of the lead team</span></div>' +
+      return '<div class="cmp-team"><h3>' + t.name + '</h3>' + leadPicks(t) +
+        '<div><span class="big">' + x(t.totals.value) + '</span> <span class="hint">total, on top of ' + (t.ownLeads ? 'this team\'s' : 'the') + ' lead heroes</span></div>' +
         '<div class="cmp-split"><span>Offense</span><span class="val">' + x(t.totals.dealt) + '</span>' +
         (showDefense ? '<span>Defense</span><span class="val">' + x(t.totals.taken) + '</span>' : '') + '</div>' +
         slots + '<button type="button" class="cmp-reset" data-cmp-reset="' + t.key + '"' + (t.isDefault ? ' disabled' : '') + '>Reset ' + t.name + '</button></div>';
-    }).join('') + compareKey(teams[0].totals, teams[1].totals, showDefense);
+    }).join('') + compareKey(teams[0].totals, teams[1].totals, showDefense, teams[0].leads.join() !== teams[1].leads.join());
     $('cmp-why').hidden = !showDefense;
     $('cmp-test').innerHTML = '<b>To test it yourself:</b> ' + (showDefense
       ? 'Keep the lead team, troops and opponent the same, and compare both sides of the report.'
       : 'Keep the lead team and troops the same, and compare the damage.');
-    if (active) { var again = $('cmp-grid').querySelector('[data-cmp="' + active + '"]'); if (again) again.focus(); }
+    if (active) { var again = $('cmp-grid').querySelector('[data-' + active[0] + '="' + active[1] + '"]'); if (again) again.focus(); }
   }
 
-  function compareKey(A, B, showDefense) {
+  function compareKey(A, B, showDefense, diffLeads) {
     var who = function (d) { return d.higher === 'a' ? 'A' : 'B'; };
     var line = function (label, a, b) {
       var d = C.pctHigher(a, b);
@@ -571,6 +598,7 @@ Them ÷1.25        1,500 ÷ 3,200 = 0.469   same result</pre>
       ? '<p>Team ' + who(offense) + ' has the higher offense; Team ' + who(total) + ' has the higher total.</p>' : '';
     return '<div class="cmp-team cmp-key"><h3>Compare</h3><div class="cmp-lines">' + line('Total', A.value, B.value) +
       (showDefense ? line('Offense', A.dealt, B.dealt) + line('Defense', A.taken, B.taken) : '') + '</div>' + split +
+      (diffLeads ? '<p><b>Different lead heroes.</b> Each number is what that team\'s joiners add on top of its own lead heroes. It does not say which whole team is stronger.</p>' : '') +
       '<p>This compares skills on paper, not battle results.</p></div>';
   }
 
@@ -669,10 +697,21 @@ Them ÷1.25        1,500 ÷ 3,200 = 0.469   same result</pre>
       var key = id[0], names = Array.prototype.map.call($('cmp-grid').querySelectorAll('[data-cmp^="' + key + '"]'), function (s) { return s.value; });
       state.compare[key] = names; save(); render();
     });
+    // Lead picks that match the top lead team are not stored, so the team keeps following the top.
+    $('cmp-grid').addEventListener('change', function (ev) {
+      var id = ev.target.dataset && ev.target.dataset.cmplead;
+      if (!id) return;
+      var key = id[0], names = Array.prototype.map.call($('cmp-grid').querySelectorAll('[data-cmplead^="' + key + '"]'), function (s) { return s.value; });
+      state.compareLeads = state.compareLeads || {};
+      if (names.join() === state.leads.join()) delete state.compareLeads[key]; else state.compareLeads[key] = names;
+      save(); render();
+    });
     $('cmp-grid').addEventListener('click', function (ev) {
       var key = ev.target.dataset && ev.target.dataset.cmpReset;
       if (!key) return;
-      delete state.compare[key]; save(); render();
+      delete state.compare[key];
+      if (state.compareLeads) delete state.compareLeads[key];
+      save(); render();
     });
     $('cant').addEventListener('click', function (ev) {
       var btn = ev.target.closest && ev.target.closest('[data-hero]'), h = btn && btn.getAttribute('data-hero');

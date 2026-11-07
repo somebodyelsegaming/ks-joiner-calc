@@ -256,6 +256,15 @@ test('compare: Diego/Ava/Luna best four against 2 Chenko + 2 Amane, total and da
   assert.ok(near(b.rows.reduce((p, r) => p * r.value, 1), b.value));
 });
 
+test('compare: each team can have its own lead heroes (offense vs defense battle reports)', () => {
+  const o = { ...pvp3, maxGen: 8 };
+  const totals = (l, n) => C.compareTotals(data, l, C.compareTeam(data, n, n, o), o);
+  const off = totals(['Diego', 'Ava', 'Luna'], ['Petra', 'Ava', 'Fahd', 'Triton']);
+  const def = totals(['Charles', 'Liz', 'Wee & Woo'], ['Ava', 'Ava', 'Triton', 'Wee & Woo']);
+  assert.ok(near(off.value, 2.520) && near(off.dealt, 1.725) && near(off.taken, 1.461), JSON.stringify(off));
+  assert.ok(near(def.value, 2.312) && near(def.dealt, 1.850) && near(def.taken, 1.250), JSON.stringify(def));
+});
+
 test('compare: Bear counts offense only, so a defense joiner adds nothing', () => {
   const o = { mode: 'bear', troopTypes: 3, maxGen: 8 };
   const t = C.compareTeam(data, ['Gordon', 'Chenko', 'Chenko', 'Amane'], ['Chenko', 'Chenko', 'Amane', 'Amane'], o);
