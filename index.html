@@ -97,6 +97,8 @@ details .inner { padding: 0 18px 18px; display: grid; gap: 12px; }
 .cmp-team h3 { font-family: var(--display); font-size: 1.15rem; margin: 0; }
 .cmp-split { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; font-size: .95rem; }
 .cmp-leads { display: grid; gap: 6px; }
+.cmp-best { border: 1px dashed var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 6px; font-size: .95rem; }
+.cmp-best p { margin: 0; }
 .cmp-slot { display: grid; grid-template-columns: minmax(0, 1fr) 4.2em; gap: 10px; align-items: center; }
 .cmp-slot .val { text-align: right; }
 .cmp-reset { font: inherit; font-weight: 600; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); padding: 9px 16px; min-height: 44px; cursor: pointer; justify-self: start; }
@@ -551,13 +553,26 @@ Them ÷1.25        1,500 ÷ 3,200 = 0.469   same result</pre>
     teams.forEach(function (t) {
       t.leads = compareLeads(t.key);
       t.ownLeads = t.leads.join() !== state.leads.join();
+      t.best = t.ownLeads ? bestNamesFor(t.leads, o) : bestNames;
       // Team A's default is the best four for its own lead heroes.
-      if (!t.fallback) t.fallback = t.ownLeads ? bestNamesFor(t.leads, o) : bestNames;
+      if (!t.fallback) t.fallback = t.best;
       t.team = C.compareTeam(data, state.compare[t.key], t.fallback, o);
       t.names = t.team.map(function (j) { return j.hero; });
       t.isDefault = t.names.join() === t.fallback.join() && !t.ownLeads;
       t.totals = C.compareTotals(data, t.leads, t.team, o);
+      t.bestTotals = C.compareTotals(data, t.leads, C.compareTeam(data, t.best, t.best, o), o);
     });
+    // This team's total as a share of the best four for the same lead heroes.
+    var bestBox = function (t) {
+      var b = t.bestTotals, same = t.names.slice().sort().join() === t.best.slice().sort().join();
+      var share = same ? 100 : t.totals.value / b.value * 100;
+      return '<div class="cmp-best"><div class="label">Best four for these lead heroes</div>' +
+        '<div>' + t.best.map(esc).join(', ') + '</div>' +
+        '<div class="cmp-split"><span>Total</span><span class="val">' + x(b.value) + '</span><span>Offense</span><span class="val">' + x(b.dealt) + '</span>' +
+        (showDefense ? '<span>Defense</span><span class="val">' + x(b.taken) + '</span>' : '') + '</div>' +
+        '<div><b>' + t.name + ': ' + (same ? '100% (this is the best four)' : share.toFixed(1) + '% of best four') + '</b></div>' +
+        (share > 100.05 ? '<p class="hint">Over 100%: this team uses heroes the best four leaves out (see Notes and assumptions).</p>' : '') + '</div>';
+    };
     var leadPicks = function (t) {
       return '<div class="cmp-leads">' + ['Infantry', 'Cavalry', 'Archer'].map(function (cls, i) {
         var opt = data.leaders.filter(function (l) { return l.class === CLASSES[i] && l.gen <= g; }).map(function (l) {
@@ -578,7 +593,7 @@ Them ÷1.25        1,500 ÷ 3,200 = 0.469   same result</pre>
         '<div><span class="big">' + x(t.totals.value) + '</span> <span class="hint">total, on top of ' + (t.ownLeads ? 'this team\'s' : 'the') + ' lead heroes</span></div>' +
         '<div class="cmp-split"><span>Offense</span><span class="val">' + x(t.totals.dealt) + '</span>' +
         (showDefense ? '<span>Defense</span><span class="val">' + x(t.totals.taken) + '</span>' : '') + '</div>' +
-        slots + '<button type="button" class="cmp-reset" data-cmp-reset="' + t.key + '"' + (t.isDefault ? ' disabled' : '') + '>Reset ' + t.name + '</button></div>';
+        slots + bestBox(t) + '<button type="button" class="cmp-reset" data-cmp-reset="' + t.key + '"' + (t.isDefault ? ' disabled' : '') + '>Reset ' + t.name + '</button></div>';
     }).join('') + compareKey(teams[0].totals, teams[1].totals, showDefense, teams[0].leads.join() !== teams[1].leads.join());
     $('cmp-why').hidden = !showDefense;
     $('cmp-test').innerHTML = '<b>To test it yourself:</b> ' + (showDefense
