@@ -172,6 +172,8 @@ Key results: the gap between your stats and the enemy's never changes joiner cho
 - 2026-11-07 (SE): each compare team shows a box above Reset, "Compared against the potential best four for these lead heroes": the four names, their Total, and "Team X: N% of potential best". Total only, by SE's choice (the best four is picked on total). Example from SE's two battle reports, skills on paper: Diego/Ava/Luna + Petra, Ava, Fahd, Triton is 97.5% (best: Petra, Saul, Saul, Hilde, x2.584); Charles/Liz/Wee & Woo + Ava, Ava, Triton, Wee & Woo is 83.5% (best: Petra, Triton, Ava, Wee & Woo, x2.770). Over 100% only happens with heroes turned off in the joiner pool; a second Petra does not do it (Petra, Petra, Saul, Saul = 86.3%).
 - 2026-11-07 (SE): "Why defense may matter too" now starts open, so readers see it's there; still hidden in Bear. Replaces the 2026-10-30 "starting closed".
 
+- 2026-11-11 (SE, from Sloth's video 8w72fBzmRZM, 57-billion-run Bear sim with Frakinator): Liz added to the pool as lethality 25% (group 101, chance average, Sloth: "exact same expected value" as Chenko/Yeonwoo); chip says "chance avg" and the older-hero tie-break keeps her after them. No best four changed (3,000 lead teams, Gens 1-8, PvP + Bear). Marlin left out on purpose with a note: "40% chance: damage dealt +50%" = 20% average; in a scratch run (group shared with the same skill on Amadeus, Rosa and Yang, assumed) he made 0 of 576 Gen 8 PvP best fours and 61 of 576 Bear ones. Vivian note adds that the sim never put her in a top Bear team (their model of her is rough). New note "Short on Avas?": swapping both Avas in our best four for Amane + Chenko keeps 95.1% (Amadeus/Ava/Luna lead) and 88.8% (Amadeus/Petra/Luna); Sloth says 96-97%. (First draft compared teams that still held one Ava, 99.4%/96.7%; corrected before push.)
+
 ## Assumptions
 
 - Gen 8 skill ids are unpublished. Diego and Ava's lethality skills are assumed 101, Luna's attack skill 102, and Diego's Def/HP skill 112/113. Matched by wording.
@@ -196,7 +198,9 @@ Key results: the gap between your stats and the enemy's never changes joiner cho
 - [x] Petra's trigger rate: one 50% check per troop type, 87.5% with 3 types (SE, 2026-10-25).
 - [x] With archers only in Vikings, all three lead heroes' skills still apply (SE, 2026-10-25).
 - [ ] Optional: final Opus + Sonnet review of the latest version.
-- [ ] Find Gen 8 and 9 joiner ids (Liz and others).
+- [ ] Find Gen 8 and 9 joiner ids (Liz placed in 101 from Sloth's equal-value statement, 2026-11-11; others open).
+- [ ] Check: Sloth's sim ranks Petra + 3 Ava as the top Gen 8 Bear team (Amadeus/Ava/Luna lead); our model puts it at 97.4% of Petra, Ava, Ava, Wee & Woo. Exact team from the transcript only ("a bunch of Avas"); look at the video's team slide before acting.
+- [ ] Inconsistency (found 2026-11-11, not changed): the same "40% chance: damage dealt +50%" lead skill is counted in 101 for Rosa but "other" for Amadeus and Yang.
 - [x] Build v1 page: `index.html` + `calc.js` (moved from `app/` to the repo root on 2026-10-26), published privately at https://claude.ai/artifact/8YbDGKTNbp6cNCx164Ymdk (2026-10-25).
 - [x] Fix from SE's v1 review: class-split dropdowns + row-0 crowding table (v2 published 2026-10-25; `node --test tests/` 11/11 pass).
 - [x] Crowding table gains "Of its card" column (all groups) and "Enemy X left" column (debuff groups 201/202/301), per SE 2026-10-25 (v3).
