@@ -62,7 +62,7 @@
     {"hero": "Zoe", "class": "inf", "gen": 2, "wheel": true, "widget": {"weapon": "The Unrighteous", "skill": "Dark Lady", "when": "defend", "stat": "Attack", "pct": 15}, "skills": [
       {"name": "Sundering Wound", "text": "20% chance: 40% damage over 3 turns", "id": "other"},
       {"name": "Charisma", "text": "Attack +25%", "id": "102", "pct": 25, "conf": "low"},
-      {"name": "Infinite Arsenal", "text": "50% chance: enemy damage taken +50%", "id": "other"}]},
+      {"name": "Infinite Arsenal", "text": "50% chance per attack: enemy damage taken +50%", "id": "104", "pct": 43.75, "conf": "medium", "petra": true, "note": "Sloth video 5M5CmfDW4GY (Nov 2026, tested with Frakinator): works exactly like Petra's Evil Eye, same group, rolls per troop attack. With Petra in the same rally it only adds more rolls of the same effect (under 5% in Bear), so a Zoe lead means no Petra joiner."}]},
     {"hero": "Hilde", "class": "cav", "gen": 2, "widget": {"skill": "Fortitude", "when": "defend", "stat": "Health", "pct": 15}, "skills": [
       {"name": "Noble Path", "text": "Attack +15%, Defense +10%", "effects": [{"id": "102", "pct": 15}, {"id": "112", "pct": 10}], "conf": "high"},
       {"name": "Elixir of Strength", "text": "25% chance: 200% damage", "id": "other"},

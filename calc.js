@@ -54,9 +54,15 @@
     return p;
   }
 
-  // Joiners we rank: not excluded, not marked "can't get", and no Petra if the leader team has her.
+  // Joiners we rank: not excluded, not marked "can't get", and no Petra if the lead team already has
+  // her effect (Petra herself, or Zoe's Infinite Arsenal, which is the same skill).
   function pool(data, leaderNames, opts) {
+    var leadHasPetra = leaderNames.some(function (name) {
+      var l = data.leaders.find(function (h) { return h.hero === name; });
+      return l && l.skills.some(function (sk) { return sk.petra; });
+    });
     return data.joiners.filter(function (j) {
+      if (j.petra && leadHasPetra) return false;
       if (j.exclude) return false;
       if (j.petra && opts && opts.noPetra) return false;
       if (opts && opts.without && opts.without.indexOf(j.hero) !== -1) return false;

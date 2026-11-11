@@ -335,3 +335,11 @@ test('page stays single column (SE, 2026-10-25)', () => {
   assert.ok(!/class="layout"|class="col"/.test(html));
   assert.ok(!/\.wrap[^}]*grid-template-columns/.test(html));
 });
+
+test("a Zoe lead drops Petra from the joiner pool (Infinite Arsenal is Petra's skill, Sloth 2026-11)", () => {
+  const o = { mode: 'bear', troopTypes: 3, maxGen: 8 };
+  assert.ok(!C.pool(data, ['Zoe', 'Ava', 'Luna'], o).some(j => j.hero === 'Petra'));
+  assert.ok(C.pool(data, ['Amadeus', 'Ava', 'Luna'], o).some(j => j.hero === 'Petra'));
+  const g = C.leaderGroups(data, ['Zoe', 'Ava', 'Luna'], o);
+  assert.ok(near(g['104'], 43.75 * 0.9));
+});
