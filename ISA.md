@@ -53,6 +53,8 @@ Key results: the gap between your stats and the enemy's never changes joiner cho
 | 2 | kingshotdata.com | Skill wording for Gen 7-8, no ids |
 | 3 | kingshothandbook.com | Formula right, explanations often wrong |
 
+Sloth videos used so far: https://www.youtube.com/watch?v=9v_8VI9S6HM (Petra tests), https://www.youtube.com/watch?v=8w72fBzmRZM (57 billion Bear sims, 2026-11, Gen 7/8 team slides at ~19:49), https://youtu.be/5M5CmfDW4GY (Zoe = Petra's skill, 2026-11).
+
 ## Features
 
 - [ ] ISC-1: Leader picker: choose 3 heroes; their skills fill the groups. Anti: a leader skill silently ignored.
@@ -66,7 +68,7 @@ Key results: the gap between your stats and the enemy's never changes joiner cho
 
 ## Decisions
 
-- 2026-10-25: Folder `~/code/gaming/ks-joiner-calc`, local git, no remote yet.
+- 2026-10-25: Started as a local git repo, no remote yet.
 - 2026-10-25: Frakinator, Sloth (KingshotOptimizer) and Daryl (kingshotguides) outrank the other sources when they conflict.
 - 2026-10-25: The rally caller's Atk vs Leth (or Def vs HP) gap does not change joiner picks. Joiner skills multiply after stats are set (Sloth video: 125×200 = 100×250). So no stat inputs. Kept simple: inputs are the 3 leader heroes and PvP/Bear only. Formation only touches Petra, Thrud and Alcar, so they get a situational note instead of a formation input. (Proposed by the AI assistant after SE asked to keep it simple; confirm.)
 
