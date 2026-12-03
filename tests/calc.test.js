@@ -6,6 +6,8 @@ const data = require('../data/heroes.json');
 const pvp3 = { mode: 'pvp', troopTypes: 3 };
 const lead = ['Diego', 'Ava', 'Luna'];
 const near = (a, b) => Math.abs(a - b) < 0.001;
+// Gen 8 pool: these hand-worked checks predate the Gen 9 joiners (Lotte, Bayar), which outrank the 20% heroes they test.
+const data8 = { ...data, joiners: data.joiners.filter(j => j.gen <= 8) };
 
 test('leader groups for Diego/Ava/Luna match the hand-worked case', () => {
   const g = C.leaderGroups(data, lead, pvp3);
@@ -13,7 +15,7 @@ test('leader groups for Diego/Ava/Luna match the hand-worked case', () => {
 });
 
 test('best 4 without Petra and Vivian matches tools/rank_joiners.py (x2.157)', () => {
-  const d = { ...data, joiners: data.joiners.filter(j => !['Petra', 'Vivian'].includes(j.hero)) };
+  const d = { ...data8, joiners: data8.joiners.filter(j => !['Petra', 'Vivian'].includes(j.hero)) };
   const best = C.bestLineups(d, lead, pvp3, 4, 1)[0];
   assert.ok(near(best.value, 2.157), best.value);
 });
@@ -135,7 +137,7 @@ test('breakdown names what each joiner overlaps (second Saul overlaps Diego and 
 test('rankNext: after Saul, Saul, Hilde the 4th slot is a tie at x1.20 (Howard, Quinn, Fahd, Eric...)', () => {
   const o = { ...pvp3, noPetra: true };
   const t = ['Saul', 'Saul', 'Hilde'].map(h => data.joiners.find(j => j.hero === h));
-  const r = C.rankNext(data, lead, t, o);
+  const r = C.rankNext(data8, lead, t, o);
   const ties = r.filter(x => near(x.value, 1.2)).map(x => x.joiner.hero);
   for (const h of ['Howard', 'Quinn', 'Fahd', 'Eric']) assert.ok(ties.includes(h), h);
   assert.ok(near(r[0].value, 1.2));
@@ -173,7 +175,7 @@ test('likely wanted (PvP, up to Gen 7) counts the best four actually shown for 4
 });
 
 test('ties go to older heroes: Diego/Ava/Luna best four stays Saul, Saul, Hilde, Petra after Gen 8 joiners were added', () => {
-  const best = C.bestLineups(data, lead, pvp3, 4, 1)[0];
+  const best = C.bestLineups(data8, lead, pvp3, 4, 1)[0];
   assert.deepStrictEqual(best.team.map(j => j.hero).sort(), ['Hilde', 'Petra', 'Saul', 'Saul']);
 });
 
@@ -193,7 +195,7 @@ test('older heroes win exact ties: Amane over Luna for attack', () => {
 });
 
 test('good enough: Hero Roulette heroes count as owned, so Eric/Jabel/Luna can use Diego twice (fewer formations)', () => {
-  const r = C.bestLineups(data, ['Eric', 'Jabel', 'Luna'], pvp3, 4, 1)[0];
+  const r = C.bestLineups(data8, ['Eric', 'Jabel', 'Luna'], pvp3, 4, 1)[0];
   assert.strictEqual(r.team.filter(j => j.hero === 'Diego').length, 2);
   assert.ok(r.value >= r.max * 0.995);
 });
@@ -201,9 +203,9 @@ test('good enough: Hero Roulette heroes count as owned, so Eric/Jabel/Luna can u
 test('Likely wanted breaks exact ties: the higher-scored hero wins', () => {
   const t = ['Saul', 'Saul', 'Hilde'].map(h => data.joiners.find(j => j.hero === h));
   const liked = { Fahd: 0.5, Howard: 0.1 };
-  const r = C.bestLineups(data, lead, { ...pvp3, without: ['Petra'], liked }, 4, 1)[0];
+  const r = C.bestLineups(data8, lead, { ...pvp3, without: ['Petra'], liked }, 4, 1)[0];
   assert.ok(r.team.some(j => j.hero === 'Fahd') && !r.team.some(j => j.hero === 'Howard'), r.team.map(j => j.hero).join(','));
-  const r2 = C.bestLineups(data, lead, { ...pvp3, without: ['Petra'], liked: { Fahd: 0.1, Howard: 0.5 } }, 4, 1)[0];
+  const r2 = C.bestLineups(data8, lead, { ...pvp3, without: ['Petra'], liked: { Fahd: 0.1, Howard: 0.5 } }, 4, 1)[0];
   assert.ok(r2.team.some(j => j.hero === 'Howard'));
 });
 
@@ -342,4 +344,12 @@ test("a Zoe lead drops Petra from the joiner pool (Infinite Arsenal is Petra's s
   assert.ok(C.pool(data, ['Amadeus', 'Ava', 'Luna'], o).some(j => j.hero === 'Petra'));
   const g = C.leaderGroups(data, ['Zoe', 'Ava', 'Luna'], o);
   assert.ok(near(g['104'], 43.75 * 0.9));
+});
+
+test('Gen 9: Lotte (damage taken -25%) and Bayar (enemy lethality -25%, Charles group) join the PvP best four; Bear is unchanged', () => {
+  const best = C.bestLineups(data, lead, pvp3, 4, 1)[0].team.map(j => j.hero).sort();
+  assert.deepStrictEqual(best, ['Bayar', 'Lotte', 'Petra', 'Saul']);
+  const bear = { mode: 'bear', troopTypes: 3 };
+  assert.ok(near(C.bestLineups(data, lead, bear, 4, 1)[0].value, C.bestLineups(data8, lead, bear, 4, 1)[0].value));
+  assert.strictEqual(data.joiners.find(j => j.hero === 'Bayar').effects[0].id, data.joiners.find(j => j.hero === 'Charles').effects[0].id);
 });
