@@ -145,6 +145,18 @@
     {"hero": "Luna", "class": "arc", "gen": 8, "widget": {"skill": "Moonlit Splendor", "when": "rally", "stat": "Attack", "pct": 15}, "skills": [
       {"name": "Driving Light", "text": "Attack +25%", "id": "102", "pct": 25, "conf": "low"},
       {"name": "Woodland Vengeance", "text": "Enemy attack -50%, 1 of every 2 turns", "id": "other"},
-      {"name": "Arrowflash", "text": "Archers: +50% damage per attack", "id": "other"}]}
+      {"name": "Arrowflash", "text": "Archers: +50% damage per attack", "id": "other"}]},
+    {"hero": "Lotte", "class": "inf", "gen": 9, "widget": {"weapon": "Obsidian Blades", "skill": "Living Resolve", "when": "defend", "stat": "Health", "pct": 15}, "skills": [
+      {"name": "Indefatigable", "text": "Damage taken -25%", "id": "111", "pct": 25, "conf": "low", "note": "kingshotguide.com Gen 9 page (2026-11-18, 'not live-verified') + the Korean leak; not yet seen in game. Gen 9 out 2026-12-07."},
+      {"name": "Way of the Blades", "text": "Each infantry attack: Attack +15%, enemy damage taken +15% for 1 turn", "effects": [{"id": "102", "pct": 15}, {"id": "104", "pct": 15}], "conf": "low", "note": "Assumed to fire every turn while infantry are alive (SE, 2026-12-02); whether it applies on turn 1 is untested. kingshotguide.com Gen 9 page (2026-11-18, 'not live-verified') + the Korean leak; not yet seen in game. Gen 9 out 2026-12-07."},
+      {"name": "Martial Inspiration", "text": "Lethality +25%", "id": "101", "pct": 25, "conf": "low", "note": "kingshotguide.com Gen 9 page (2026-11-18, 'not live-verified') + the Korean leak; not yet seen in game. Gen 9 out 2026-12-07."}]},
+    {"hero": "Bayar", "class": "cav", "gen": 9, "widget": {"weapon": "Flail of Judgment", "skill": "Call to the Pious", "when": "rally", "stat": "Attack", "pct": 15}, "skills": [
+      {"name": "Verdict of Sin", "text": "Enemy lethality -25%", "id": "203?", "pct": 25, "conf": "low", "note": "The leak translation said enemy crit rate; site wording used. kingshotguide.com Gen 9 page (2026-11-18, 'not live-verified') + the Korean leak; not yet seen in game. Gen 9 out 2026-12-07."},
+      {"name": "Rallying Cry", "text": "Every 2 turns: +60% for 1 turn (Attack or Damage, open)", "id": "other", "note": "Site says Damage, leak says Attack; check in game. Every-other-turn skills are not stacked with joiners (same as Ava's Chiaroscuro). kingshotguide.com Gen 9 page (2026-11-18, 'not live-verified') + the Korean leak; not yet seen in game. Gen 9 out 2026-12-07."},
+      {"name": "Breaker Flail", "text": "Enemy infantry damage taken +30%", "id": "other", "note": "Infantry only, so likely its own group; untested. kingshotguide.com Gen 9 page (2026-11-18, 'not live-verified') + the Korean leak; not yet seen in game. Gen 9 out 2026-12-07."}]},
+    {"hero": "Theia", "class": "arc", "gen": 9, "widget": {"weapon": "Soulforest Scepter", "skill": "Gift of the Guardian", "when": "defend", "stat": "Attack", "pct": 15}, "skills": [
+      {"name": "Forest Snare", "text": "20% chance each turn: enemy damage dealt -40% for 3 turns", "id": "other"},
+      {"name": "Warding Wood", "text": "Attack +25%", "id": "102", "pct": 25, "conf": "low", "note": "Skill text confirmed in game by SE 2026-12-02; group matched by wording."},
+      {"name": "Green Rage", "text": "50% chance each turn: enemy Attack -60%", "id": "other"}]}
   ]
 }

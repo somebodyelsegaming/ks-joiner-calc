@@ -111,9 +111,9 @@ test('Leave out Petra removes her from best lineups and single picks', () => {
   assert.ok(C.singlePicks(data, lead, pvp3).some(r => r.joiner.hero === 'Petra'));
 });
 
-test('leader dropdowns split 9 infantry, 8 cavalry, 8 archer', () => {
+test('leader dropdowns split 10 infantry, 9 cavalry, 9 archer (Gen 9 added)', () => {
   const n = c => data.leaders.filter(l => l.class === c).length;
-  assert.deepStrictEqual([n('inf'), n('cav'), n('arc')], [9, 8, 8]);
+  assert.deepStrictEqual([n('inf'), n('cav'), n('arc')], [10, 9, 9]);
   assert.deepStrictEqual(lead.map(h => data.leaders.find(l => l.hero === h).class), ['inf', 'cav', 'arc']);
 });
 
