@@ -160,6 +160,7 @@ Your stats are already fixed, so this page sets them aside.
         <label class="pick"><span class="hint">Cavalry</span><select id="lead2"></select></label>
         <label class="pick"><span class="hint">Archer</span><select id="lead3"></select></label>
       </div>
+      <p class="hint">Widget: ⚔ works only when this hero leads a rally. 🛡 works only in a garrison.</p>
     </div>
     <div class="toggles">
       <div>
@@ -349,6 +350,8 @@ Them ÷1.25        1,500 ÷ 3,200 = 0.469   same result</pre>
   function x(v) { return '×' + v.toFixed(3); }
   function pctAdded(v) { return '+' + ((v - 1) * 100).toFixed(1) + '%'; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // Widget kind for the lead pickers: a rally widget works only when this hero leads a rally, a defense widget only in a garrison.
+  function widgetTag(l) { return l.widget ? (l.widget.when === 'rally' ? ' ⚔' : ' 🛡') : ''; }
   var likedCache = {};
   var likelySaved = null; // data/likely.json: precomputed for every gen: full pool, Petra off, Ava off, both off
   // Saved lookup when the pool matches one, else computed live (about a second) and kept.
@@ -576,7 +579,7 @@ Them ÷1.25        1,500 ÷ 3,200 = 0.469   same result</pre>
     var leadPicks = function (t) {
       return '<div class="cmp-leads">' + ['Infantry', 'Cavalry', 'Archer'].map(function (cls, i) {
         var opt = data.leaders.filter(function (l) { return l.class === CLASSES[i] && l.gen <= g; }).map(function (l) {
-          return '<option value="' + esc(l.hero) + '"' + (l.hero === t.leads[i] ? ' selected' : '') + '>' + esc(l.hero) + '</option>';
+          return '<option value="' + esc(l.hero) + '"' + (l.hero === t.leads[i] ? ' selected' : '') + '>' + esc(l.hero) + widgetTag(l) + '</option>';
         }).join('');
         return '<label class="pick"><span class="hint">' + cls + ' lead</span><select aria-label="' + t.name + ' ' + cls.toLowerCase() + ' lead" data-cmplead="' + t.key + i + '">' + opt + '</select></label>';
       }).join('') + '</div>';
@@ -684,7 +687,7 @@ Them ÷1.25        1,500 ÷ 3,200 = 0.469   same result</pre>
     ['lead1', 'lead2', 'lead3'].forEach(function (id, i) {
       var list = data.leaders.filter(function (l) { return l.class === CLASSES[i] && l.gen <= g; });
       var el = $(id), has = function (h) { return list.some(function (l) { return l.hero === h; }); };
-      el.innerHTML = list.map(function (l) { return '<option value="' + esc(l.hero) + '">' + esc(l.hero) + ' (Gen ' + l.gen + ')</option>'; }).join('');
+      el.innerHTML = list.map(function (l) { return '<option value="' + esc(l.hero) + '">' + esc(l.hero) + ' (Gen ' + l.gen + ')' + widgetTag(l) + '</option>'; }).join('');
       var newest = list.reduce(function (a, l) { return !a || l.gen > a.gen ? l : a; }, null);
       state.leads[i] = has(state.leads[i]) ? state.leads[i] : has(defaults[i]) ? defaults[i] : newest.hero;
       el.value = state.leads[i];
