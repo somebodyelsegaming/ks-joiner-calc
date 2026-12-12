@@ -12,7 +12,7 @@ total before.
 Live at **https://somebodyelsegaming.github.io/ks-joiner-calc/**
 
 No build step, no backend. It is plain HTML and JavaScript plus two JSON
-files; the only outside link is a Google Fonts stylesheet. Serve the folder
+files; the only outside file is a Google Fonts stylesheet. Serve the folder
 from any static host. Opening `index.html` straight from disk does not work,
 because browsers block a local page from reading the data files.
 
