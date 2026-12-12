@@ -175,6 +175,7 @@ Sloth videos used so far: https://www.youtube.com/watch?v=9v_8VI9S6HM (Petra tes
 - 2026-11-07 (SE): "Why defense may matter too" now starts open, so readers see it's there; still hidden in Bear. Replaces the 2026-10-30 "starting closed".
 
 - 2026-11-11 (SE, from Sloth's video 8w72fBzmRZM, 57-billion-run Bear sim with Frakinator): Liz added to the pool as lethality 25% (group 101, chance average, Sloth: "exact same expected value" as Chenko/Yeonwoo); chip says "chance avg" and the older-hero tie-break keeps her after them. No best four changed (3,000 lead teams, Gens 1-8, PvP + Bear). Marlin left out on purpose with a note: "40% chance: damage dealt +50%" = 20% average; in a scratch run (group shared with the same skill on Amadeus, Rosa and Yang, assumed) he made 0 of 576 Gen 8 PvP best fours and 61 of 576 Bear ones. Vivian note adds that the sim never put her in a top Bear team (their model of her is rough). New note "Short on Avas?": swapping both Avas in our best four for Amane + Chenko keeps 95.1% (Amadeus/Ava/Luna lead) and 88.8% (Amadeus/Petra/Luna); Sloth says 96-97%. (First draft compared teams that still held one Ava, 99.4%/96.7%; corrected before push.)
+- 2026-12-12 (SE): Liz taken out of the joiner pool (reverses the 2026-11-11 add). Her lethality 25% is only an average of a 50% chance per turn; Chenko and Yeonwoo give a steady 25% in the same group, so they are the more consistent pick. She stays a lead hero.
 
 ## Assumptions
 

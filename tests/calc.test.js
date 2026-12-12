@@ -47,8 +47,8 @@ test('Petra value by troop types: 3 = 43.75%, 2 = 37.5%', () => {
   assert.strictEqual(C.petraPct(2), 37.5);
 });
 
-test('Thrud, Alcar, Amadeus and Vivian are never ranked as joiners', () => {
-  assert.ok(C.pool(data, lead).every(j => !['Thrud', 'Alcar', 'Amadeus', 'Vivian'].includes(j.hero)));
+test('Thrud, Alcar, Amadeus, Vivian and Liz are never ranked as joiners', () => {
+  assert.ok(C.pool(data, lead).every(j => !['Thrud', 'Alcar', 'Amadeus', 'Vivian', 'Liz'].includes(j.hero)));
 });
 
 test('Amadeus + 4 Chenkos adds +80%, not +100%', () => {
