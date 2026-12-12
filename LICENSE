@@ -24,15 +24,15 @@ SOFTWARE.
 
 Scope of this license
 
-The MIT terms above cover the code and documentation in this repository:
-index.html, tools/solve.py, the ISA and README, and the
-example loadout.
+The MIT terms above cover the original code and documentation in this
+repository.
 
-They do not cover the pet Advance cost tables in
-data/pet-advance-costs.json. Those figures are derived from the Kingshot
-Optimizer pets database (https://kingshotoptimizer.com/database/pets/) and
-are reproduced here for interoperability; they are not the copyright holder's
-to relicense. Anyone redistributing that data should refer to the source.
+They do not cover the hero and skill data in data/heroes.json and
+data/likely.json, or the research by others described in ISA.md. That
+information draws on Frakinator, Sloth / KingshotOptimizer.com, Daryl /
+kingshotguides.com, kingshotjoinercalculator.netlify.app,
+kingshotcalculator.com and kingshotdata.com, and is not the copyright
+holder's to relicense. Anyone reusing it should refer to those sources.
 
 Kingshot is a product of Century Games. This project is not affiliated with,
-endorsed by, or sponsored by either.
+endorsed by, or sponsored by them or by any of the sources above.
