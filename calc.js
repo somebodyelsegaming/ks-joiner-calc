@@ -78,6 +78,12 @@
     return product(g) / product(base);
   }
 
+  // Why a joiner may be hard to get into the rally, in plain words ('' when there is no special reason).
+  function hardReason(j, newest) {
+    if (j.gen >= newest - 1 && !j.wheel) return 'recent hero (Gen ' + j.gen + '), so fewer players have one ready';
+    return '';
+  }
+
   // Best lineups of `size` joiners. Repeats allowed, except unique heroes (Petra).
   function bestLineups(data, leaderNames, opts, size, top) {
     size = size || 4; top = top || 5;
@@ -95,22 +101,32 @@
       }
     }
     walk(0, []);
-    // Good enough beats perfect: among lineups within 0.5% of the highest, show the easiest
-    // for most alliances to fill first: fewest heroes from the two newest generations (fewer
-    // players have leveled them; staples such as Ava and Hero Roulette heroes don't count), then fewer different heroes (fewer formations to save).
-    // Exact ties then go to older heroes. The rest follow by value.
+    // The highest total comes first (SE, 2026-12-25). Being hard to fill never hides a lineup; it is only pointed out.
+    // Exact ties go to the fewest different heroes (SE: don't ask people for twenty different heroes), then in PvP the heroes most lead
+    // teams want (Likely wanted), then fewest heroes from the two newest generations (Hero Roulette heroes
+    // don't count), then fewest non-wheel mythics (general shards), older ones first, then fewest wheel heroes (epics are easiest),
+    // then Likely wanted, then older heroes. opts.window > 0 lets an easier lineup that close to the top win.
     // "Newest" is the server's newest generation (opts.maxGen), not the newest in the data file.
     var newest = Math.min(opts.maxGen || Infinity, Math.max.apply(null, data.joiners.map(function (j) { return j.gen || 0; })));
     var gens = function (t) { return t.reduce(function (n, j) { return n + (j.gen || 0); }, 0); };
-    var fresh = function (t) { return t.filter(function (j) { return j.gen >= newest - 1 && !j.staple && !j.wheel; }).length; };
+    var fresh = function (t) { return t.filter(function (j) { return j.gen >= newest - 1 && !j.wheel; }).length; };
     var kinds = function (t) { return t.filter(function (j, i) { return t.indexOf(j) === i; }).length; };
+    // A slot is as easy as the easiest hero in the pool with the same ability: 0 epic, 1 wheel, 2 non-wheel mythic.
+    var tier = {};
+    p.forEach(function (j) { var k = abilityKey(j), v = j.epic ? 0 : j.wheel ? 1 : 2; tier[k] = k in tier ? Math.min(tier[k], v) : v; });
+    var inTier = function (t, v) { return t.filter(function (j) { return tier[abilityKey(j)] === v; }); };
+    var effort = function (a, b) {
+      var A = inTier(a, 2), B = inTier(b, 2);
+      return A.length - B.length || gens(A) - gens(B) || inTier(a, 1).length - inTier(b, 1).length;
+    };
     // opts.liked = { hero: Likely wanted score }: on an exact tie, prefer heroes more alliances already field.
     var liked = function (t) { return opts.liked ? t.reduce(function (n, j) { return n + (opts.liked[j.hero] || 0); }, 0) : 0; };
-    var ease = function (a, b) { return fresh(a.team) - fresh(b.team) || kinds(a.team) - kinds(b.team); };
+    // Likely wanted is a PvP score, so in Bear it only breaks what is still tied at the end.
+    var ease = function (a, b) { return kinds(a.team) - kinds(b.team) || (opts.mode !== 'bear' && Math.abs(liked(b.team) - liked(a.team)) > 1e-9 ? liked(b.team) - liked(a.team) : 0) || fresh(a.team) - fresh(b.team) || effort(a.team, b.team); };
     var tieBreak = function (a, b) { return liked(b.team) - liked(a.team) || gens(a.team) - gens(b.team); };
     results.sort(function (a, b) { return Math.abs(b.value - a.value) > 1e-9 ? b.value - a.value : ease(a, b) || tieBreak(a, b); });
     if (results.length) {
-      var maxV = results[0].value, window = opts.window === undefined ? 0.005 : opts.window;
+      var maxV = results[0].value, window = opts.window || 0;
       var near = results.filter(function (r) { return r.value >= maxV * (1 - window) - 1e-12; });
       var pick = near.slice().sort(function (a, b) { return ease(a, b) || (Math.abs(b.value - a.value) > 1e-9 ? b.value - a.value : tieBreak(a, b)); })[0];
       results.splice(results.indexOf(pick), 1);
@@ -235,8 +251,8 @@
   // How often each ability is actually chosen: the share of PvP lead teams whose shown best
   // four (with every tie-breaker) includes it. Lead teams come from the three newest
   // generations up to maxGen, plus heroes marked alwaysLead (Amadeus, Petra, Ava).
-  // Heroes turned off in the joiner pool (`without`) are left out. Two passes: the first scores without the Likely wanted tie-break, the second
-  // re-picks with those scores so exact ties resolve the same way the page does.
+  // Heroes turned off in the joiner pool (`without`) are left out. The first pass scores without the Likely wanted tie-break; later passes
+  // re-pick with those scores until they settle, so exact ties resolve the same way the page does.
   function likelyWanted(data, maxGen, without) {
     var opts = { mode: 'pvp', troopTypes: 3, without: without || [] };
     var d = Object.assign({}, data, { joiners: data.joiners.filter(function (j) { return j.gen <= maxGen; }) });
@@ -263,7 +279,8 @@
       });
       return { rows: rows, byHero: byHero };
     };
-    var res = score(score(null).byHero);
+    var res = score(null), last;
+    for (var n = 0; n < 8; n++) { last = JSON.stringify(res.byHero); res = score(res.byHero); if (JSON.stringify(res.byHero) === last) break; }
     return likelyRows(data, maxGen, without, teams, res.byHero);
   }
 
@@ -338,7 +355,7 @@
     return { value: product(after) / product(before), dealt: bySide('off'), taken: bySide('def'), rows: rows };
   }
 
-  var api = { pctHigher: pctHigher, NO_JOINER: NO_JOINER, compareHeroes: compareHeroes, compareTeam: compareTeam, compareTotals: compareTotals, effectsOf: effectsOf, likelyRows: likelyRows, likelyWanted: likelyWanted, abilityKey: abilityKey, rankNext: rankNext, crowdSteps: crowdSteps, teamGroups: teamGroups, leaderCounts: leaderCounts, groupSummary: groupSummary, ofCard: ofCard, petraPct: petraPct, leaderGroups: leaderGroups, product: product, pool: pool,
+  var api = { hardReason: hardReason, pctHigher: pctHigher, NO_JOINER: NO_JOINER, compareHeroes: compareHeroes, compareTeam: compareTeam, compareTotals: compareTotals, effectsOf: effectsOf, likelyRows: likelyRows, likelyWanted: likelyWanted, abilityKey: abilityKey, rankNext: rankNext, crowdSteps: crowdSteps, teamGroups: teamGroups, leaderCounts: leaderCounts, groupSummary: groupSummary, ofCard: ofCard, petraPct: petraPct, leaderGroups: leaderGroups, product: product, pool: pool,
     teamValue: teamValue, bestLineups: bestLineups, singlePicks: singlePicks,
     breakdown: breakdown, crowding: crowding, leaderContrib: leaderContrib };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -17,7 +17,8 @@ test('leader groups for Diego/Ava/Luna match the hand-worked case', () => {
 test('best 4 without Petra and Vivian matches tools/rank_joiners.py (x2.157)', () => {
   const d = { ...data8, joiners: data8.joiners.filter(j => !['Petra', 'Vivian'].includes(j.hero)) };
   const best = C.bestLineups(d, lead, pvp3, 4, 1)[0];
-  assert.ok(near(best.value, 2.157), best.value);
+  assert.ok(near(best.max, 2.157), String(best.max));
+  assert.ok(best.value >= best.max * 0.995);
 });
 
 test('Chenko is worth x1.167 with this leader (101 already at 50%)', () => {
@@ -174,13 +175,17 @@ test('likely wanted (PvP, up to Gen 7) counts the best four actually shown for 4
   assert.strictEqual(r.byHero.Petra, shown / r.teams.length);
 });
 
-test('ties go to older heroes: Diego/Ava/Luna best four stays Saul, Saul, Hilde, Petra after Gen 8 joiners were added', () => {
-  const best = C.bestLineups(data8, lead, pvp3, 4, 1)[0];
-  assert.deepStrictEqual(best.team.map(j => j.hero).sort(), ['Hilde', 'Petra', 'Saul', 'Saul']);
+test('best four is always the highest total, and alternatives follow by total (SE, 2026-12-25)', () => {
+  for (const [L, o] of [[lead, pvp3], [['Eric', 'Jabel', 'Luna'], pvp3], [['Amadeus', 'Ava', 'Luna'], { mode: 'bear', troopTypes: 3 }]]) {
+    const r = C.bestLineups(data8, L, o, 4, 60);
+    assert.ok(near(r[0].value, r[0].max));
+    for (let i = 1; i < r.length; i++) assert.ok(r[i].value <= r[i - 1].value + 1e-9, L.join('/') + ' row ' + i);
+  }
+  assert.ok(near(C.bestLineups(data8, lead, pvp3, 4, 1)[0].value, 2.584));
 });
 
 test('exact ties prefer fewer different heroes (Saul twice over Gordon + Diego)', () => {
-  const r = C.bestLineups(data, lead, { ...pvp3, without: ['Petra'] }, 4, 2);
+  const r = C.bestLineups(data, lead, { ...pvp3, without: ['Petra'], window: 0 }, 4, 2);
   assert.ok(near(r[0].value, r[1].value));
   assert.strictEqual(r[0].team.filter(j => j.hero === 'Saul').length, 2);
 });
@@ -194,18 +199,41 @@ test('older heroes win exact ties: Amane over Luna for attack', () => {
   }
 });
 
-test('good enough: Hero Roulette heroes count as owned, so Eric/Jabel/Luna can use Diego twice (fewer formations)', () => {
-  const r = C.bestLineups(data8, ['Eric', 'Jabel', 'Luna'], pvp3, 4, 1)[0];
-  assert.strictEqual(r.team.filter(j => j.hero === 'Diego').length, 2);
+test('exact ties in PvP then go to heroes most lead teams want: Ava over Howard next to Saul, Saul, Hilde (SE, 2026-12-25)', () => {
+  const liked = require('../data/likely.json').gens[8].noPetra.byHero;
+  const r = C.bestLineups(data, lead, { ...pvp3, maxGen: 8, without: ['Petra'], liked }, 4, 3);
+  assert.deepStrictEqual(r[0].team.map(j => j.hero).sort(), ['Ava', 'Hilde', 'Saul', 'Saul']);
+  assert.ok(r[1].team.some(j => j.hero === 'Howard') && near(r[0].value, r[1].value));
+});
+
+test('exact ties go to fewer different heroes: Saul twice over Gordon + Diego (SE, 2026-12-25)', () => {
+  const r = C.bestLineups(data8, lead, pvp3, 4, 3);
+  const names = x => x.team.map(j => j.hero).sort().join();
+  assert.strictEqual(names(r[0]), 'Hilde,Petra,Saul,Saul');
+  assert.ok(r.some(x => names(x) === 'Diego,Gordon,Hilde,Petra' && near(x.value, r[0].value)));
+});
+
+test('recent-hero note follows the gen picker; Hero Roulette heroes are exempt, Ava is not', () => {
+  const by = h => data.joiners.find(j => j.hero === h);
+  assert.match(C.hardReason(by('Triton'), 7), /recent/);
+  assert.strictEqual(C.hardReason(by('Triton'), 9), '');
+  assert.strictEqual(C.hardReason(by('Diego'), 9), '');
+  assert.match(C.hardReason(by('Ava'), 8), /recent/);
+  assert.strictEqual(C.hardReason(by('Ava'), 9), '');
+});
+
+test('Eric/Thrud/Marlin in Bear: Chenko + Amane beat two Wee & Woo, which total less (SE, 2026-12-25)', () => {
+  const r = C.bestLineups(data, ['Eric', 'Thrud', 'Marlin'], { mode: 'bear', troopTypes: 3 }, 4, 1)[0];
+  assert.deepStrictEqual(r.team.map(j => j.hero).sort(), ['Amane', 'Ava', 'Chenko', 'Petra']);
   assert.ok(r.value >= r.max * 0.995);
 });
 
 test('Likely wanted breaks exact ties: the higher-scored hero wins', () => {
   const t = ['Saul', 'Saul', 'Hilde'].map(h => data.joiners.find(j => j.hero === h));
   const liked = { Fahd: 0.5, Howard: 0.1 };
-  const r = C.bestLineups(data8, lead, { ...pvp3, without: ['Petra'], liked }, 4, 1)[0];
+  const r = C.bestLineups(data8, lead, { ...pvp3, without: ['Petra'], liked, window: 0 }, 4, 1)[0];
   assert.ok(r.team.some(j => j.hero === 'Fahd') && !r.team.some(j => j.hero === 'Howard'), r.team.map(j => j.hero).join(','));
-  const r2 = C.bestLineups(data8, lead, { ...pvp3, without: ['Petra'], liked: { Fahd: 0.1, Howard: 0.5 } }, 4, 1)[0];
+  const r2 = C.bestLineups(data8, lead, { ...pvp3, without: ['Petra'], liked: { Fahd: 0.1, Howard: 0.5 }, window: 0 }, 4, 1)[0];
   assert.ok(r2.team.some(j => j.hero === 'Howard'));
 });
 
@@ -221,10 +249,8 @@ test('data/likely.json matches a fresh computation (rerun tools/build_likely.js 
   assert.deepStrictEqual(saved.gens[8].noPetra.byHero, live.byHero);
 });
 
-test('newest generation follows the gen picker: Gen 7 server treats Triton (Gen 6) as new, so Hilde fills the slot', () => {
+test('newest generation follows the gen picker: a Gen 7 server gives the same picks as data that stops at Gen 7', () => {
   const o = { ...pvp3, maxGen: 7 };
-  const page = C.bestLineups(data, ['Amadeus', 'Jabel', 'Jaeger'], o, 4, 1)[0].team.map(j => j.hero);
-  assert.ok(page.includes('Hilde') && !page.includes('Triton'), page.join(','));
   // Every Gen 7 lead team: the page (full data + maxGen) must match the data filtered to Gen 7 (what tools/build_likely.js uses).
   const d7 = { ...data, joiners: data.joiners.filter(j => j.gen <= 7) };
   const by = c => data.leaders.filter(l => l.class === c && l.gen <= 7).map(l => l.hero);

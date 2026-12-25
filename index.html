@@ -118,7 +118,7 @@ a { color: var(--accent); }
 <div class="wrap">
   <header>
     <h1>Kingshot Joiner Picker</h1>
-    <p class="lede">Pick your three lead heroes (rally or garrison). The page shows the four joiners that add the most, or an easier-to-fill lineup within 0.5%.</p>
+    <p class="lede">Pick your three lead heroes (rally or garrison). The page shows the four joiners that add the most, plus close alternatives.</p>
     <p class="lede"><b>Same lead heroes, same best joiners.</b> Your stats don't change the answer. Only the battle type (PvP or Bear), the troop types sent, and the joiners you have do.</p>
     <p class="lede">Built by <a href="https://somebodyelsegaming.github.io/">Somebody Else, the gnome you know</a>.</p>
   </header>
@@ -139,8 +139,10 @@ a { color: var(--accent); }
 Your stats are already fixed, so this page sets them aside.
 
 • A joiner's worth is relative: skill boost with them ÷ skill boost without them
-    <i>Example: 2 lethality joiners at 25% already give +50%.
-    A 3rd one: 1.75 ÷ 1.50, so its real gain is +16.7%, not the +25% on its card.</i>
+    <i>Example: Diego / Ava / Luna lead in PvP. Both cards say 25%.
+    Chenko (lethality): leads already have 50%.  1.75 ÷ 1.50 = +16.7%
+    Gordon (health):    leads already have 10%.  1.35 ÷ 1.10 = +22.7%
+    Same card size, but Gordon adds more here.</i>
 
 • PvP counts both sides:
   Damage you deal = (Attack × Lethality) ÷ (their Defense × Health) × your offense buckets
@@ -187,17 +189,17 @@ Your stats are already fixed, so this page sets them aside.
     <div class="inner">
     <div class="crowdsum" id="crowd-sum"></div>
     <details id="group-totals">
-      <summary>How full each group gets: lead team alone, then with best 4</summary>
+      <summary>How full each bucket gets: lead team alone, then with best 4</summary>
       <div class="inner">
-    <p class="hint">How much each skill group is boosted: first by your three lead heroes alone, then after the best four joiners are added. Only groups that end up with something in them are listed. The bottom row multiplies every group together: your combined boost from the skill groups joiners can share. Most lead chance skills, and widgets, are not counted.</p>
-        <div class="scroll"><table id="fill"><thead><tr><th>Skill group</th><th>Lead team skills in it</th><th class="num">Lead team total</th><th class="num">With best 4 joiners</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+    <p class="hint">How much each skill bucket is boosted: first by your three lead heroes alone, then after the best four joiners are added. Only buckets that end up with something in them are listed. The bottom row multiplies every bucket together: your combined boost from the skill buckets joiners can share. Most lead chance skills, and widgets, are not counted.</p>
+        <div class="scroll"><table id="fill"><thead><tr><th>Skill bucket</th><th>Lead team skills in it</th><th class="num">Lead team total</th><th class="num">With best 4 joiners</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
       </div>
     </details>
     <details id="all-skills">
       <summary>All lead team skills and widgets</summary>
       <div class="inner">
-        <p class="hint">Every expedition skill the three lead heroes bring, plus each hero's widget. Skills marked "not counted" still help the rally (except construction skills), but they are chance-based, limited to some troop types, or in an unpublished group, so they don't change which joiners are best. Widgets are not counted in the joiner math yet; a rally widget does nothing when you defend, a defender widget does nothing in your own rally, and solo marches get no widget bonus at all.</p>
-        <div class="scroll"><table id="lead-skills"><thead><tr><th>Hero</th><th>Skill</th><th>What it does</th><th>Skill group</th></tr></thead><tbody></tbody></table></div>
+        <p class="hint">Every expedition skill the three lead heroes bring, plus each hero's widget. Skills marked "not counted" still help the rally (except construction skills), but they are chance-based, limited to some troop types, or in an unpublished bucket, so they don't change which joiners are best. Widgets are not counted in the joiner math yet; a rally widget does nothing when you defend, a defender widget does nothing in your own rally, and solo marches get no widget bonus at all.</p>
+        <div class="scroll"><table id="lead-skills"><thead><tr><th>Hero</th><th>Skill</th><th>What it does</th><th>Skill bucket</th></tr></thead><tbody></tbody></table></div>
       </div>
     </details>
     <p class="hint"><span class="sw off"></span> your damage dealt &nbsp; <span class="sw def"></span> damage you take</p>
@@ -207,10 +209,10 @@ Your stats are already fixed, so this page sets them aside.
   <details id="pool-sec">
     <summary id="cant-h">Shape your joiner pool</summary>
     <div class="inner">
-    <p class="hint">Which heroes can join your rallies? Every hero starts on. Within each group, heroes rated higher in Likely wanted come first. Tap one to turn it off (for example Petra, or a hero nobody in your alliance has built). Everything below recounts with only the heroes left on.</p>
+    <p class="hint">Which heroes can join your rallies? Every hero starts on. Within each set, heroes rated higher in Likely wanted come first. Tap one to turn it off (for example Petra, or a hero nobody in your alliance has built). Everything below recounts with only the heroes left on.</p>
     <div id="cant"></div>
     <p class="hint">* Take only one Petra. A second Petra only adds three more 50% checks: her chance to trigger goes from 87.5% to 98.4%, about +5.5 points on average, so the slot is better spent elsewhere.</p>
-    <p class="hint">Best guess: the game doesn't publish skill codes. The skill groups here are our best inference from each skill's wording and other released information.</p>
+    <p class="hint">Best guess: the game doesn't publish skill codes. The skill buckets here are our best inference from each skill's wording and other released information.</p>
     </div>
   </details>
 
@@ -219,13 +221,23 @@ Your stats are already fixed, so this page sets them aside.
     <h2 id="best-h">Best four joiners</h2>
     <div><span class="big" id="best-x"></span> <span class="hint">on top of the lead team's own skills</span></div>
     <div class="rows" id="best-rows"></div>
-    <p class="hint">Each pick is counted on top of the picks above it. "Overlaps" names who already has a skill in that group.</p>
+    <p class="hint">Each pick is counted on top of the picks above it. "Overlaps" names who already has a skill in that bucket.</p>
     <div>
       <div class="label">Close alternatives</div>
       <div class="alt" id="alts"></div>
-      <p class="hint">Good enough beats perfect: when another lineup is at most 0.5% higher, the best four shows the one most alliances can fill (in order: fewer heroes from the two newest generations, not counting staples like Ava or Hero Roulette heroes like Diego; then fewer different heroes; then the higher value; exact ties go to heroes rated higher in Likely wanted, then to older heroes) and lists the higher one below as "harder to fill". Use whoever is easiest to get into the rally.</p>
+      <p class="hint">Ranked by total. Ties go to fewer different heroes, then (in PvP) to heroes rated higher in Likely wanted. Use whichever lineup your alliance can fill.</p>
+      <p class="hint" id="lead-tip"><b>Bear tip:</b> most players lead their own Bear rally, so popular lead heroes (Ava, for example) may not be free to join. Turn them off in Shape your joiner pool to see the best four without them.</p>
     </div>
   </section>
+
+  <details id="likely-sec">
+    <summary>Likely wanted in PvP</summary>
+    <div class="inner">
+      <p class="hint">A general list for saved joiner formations. It uses the newest generation on your server (picked at the top). It checks every PvP lead team built from the three newest generations up to that one, plus Amadeus, Petra and Ava (common leads, once released on your server), and counts how often each ability is in the best four this page actually shows, using the same tie-breakers. Crowding is included: each lead team gets its own best four. Heroes you turn off in your joiner pool are left out here too. Always PvP with 3 troop types. High = in the best four for 50% or more of these lead teams, Medium = 20–49%, Low = under 20%, Never = not picked for any of them.</p>
+      <div class="scroll"><table id="likely"><thead><tr><th>What they bring</th><th>Joiners with it</th><th class="num">Likely wanted</th></tr></thead><tbody></tbody></table></div>
+      <p class="hint" id="likely-teams"></p>
+    </div>
+  </details>
 
   <details id="compare-sec">
     <summary>Compare two joiner teams</summary>
@@ -250,33 +262,27 @@ Your stats are already fixed, so this page sets them aside.
     </div>
   </details>
 
-  <details id="likely-sec">
-    <summary>Likely wanted in PvP</summary>
-    <div class="inner">
-      <p class="hint">A general list for saved joiner formations. It uses the newest generation on your server (picked at the top). It checks every PvP lead team built from the three newest generations up to that one, plus Amadeus, Petra and Ava (common leads, once released on your server), and counts how often each ability is in the best four this page actually shows, using the same tie-breakers. Crowding is included: each lead team gets its own best four. Heroes you turn off in your joiner pool are left out here too. Always PvP with 3 troop types. High = in the best four for 50% or more of these lead teams, Medium = 20–49%, Low = under 20%, Never = not picked for any of them.</p>
-      <div class="scroll"><table id="likely"><thead><tr><th>What they bring</th><th>Joiners with it</th><th class="num">Likely wanted</th></tr></thead><tbody></tbody></table></div>
-      <p class="hint" id="likely-teams"></p>
-    </div>
-  </details>
-
   <details id="single-sec">
     <summary id="single-h">First pick only: every joiner ability (based on the lead team above)</summary>
     <div class="inner">
-    <p class="hint">What each joiner adds as the first and only joiner. These numbers change after each pick, because every pick crowds its group. <span id="crowd-example"></span> For backups, turn off the heroes you can't get in Shape your joiner pool.</p>
+    <p class="hint">What each joiner adds as the first and only joiner. These numbers change after each pick, because every pick crowds its bucket. <span id="crowd-example"></span> For backups, turn off the heroes you can't get in Shape your joiner pool.</p>
     <div class="scroll"><table id="single"><thead><tr><th>What they bring</th><th>Joiners with it</th><th class="num">Real gain</th><th style="width:22%"></th></tr></thead><tbody></tbody></table></div>
     </div>
   </details>
 
 
   <details id="crowd">
-    <summary>Why crowding a group costs you</summary>
+    <summary>Why crowding a bucket costs you</summary>
     <div class="inner">
       <div class="label">What each copy adds, copies 1 to 7</div>
-      <p>Not every copy of a skill counts the same. On paper (its nominal value), every 25% copy adds +25%. Its real gain is relative: it is measured against the group total before it, so each new copy is a smaller step up from a bigger total.</p>
+      <p>Same bucket adds. Different buckets multiply. With 100 damage and two 25% skills:</p>
+<pre>Same bucket adds:            100 → 125 → 150
+Different buckets multiply:  100 → 125 → 156</pre>
+      <p>So the same 25% is worth more in an emptier bucket. The table shows each copy's real gain.</p>
       <div class="scroll"><table class="rule">
         <thead>
-          <tr><th rowspan="2">Copy in the group</th><th class="num" colspan="2">25% skill (Chenko, Gordon…)</th><th class="num" colspan="2">20% skill (Fahd, Eric…)</th></tr>
-          <tr><th class="num">Group total</th><th class="num">Real gain</th><th class="num">Group total</th><th class="num">Real gain</th></tr>
+          <tr><th rowspan="2">Copy in the bucket</th><th class="num" colspan="2">25% skill (Chenko, Gordon…)</th><th class="num" colspan="2">20% skill (Fahd, Eric…)</th></tr>
+          <tr><th class="num">Bucket total</th><th class="num">Real gain</th><th class="num">Bucket total</th><th class="num">Real gain</th></tr>
         </thead>
         <tbody>
           <tr><td>0 (empty)</td><td class="num">0%</td><td class="num">—</td><td class="num">0%</td><td class="num">—</td></tr>
@@ -289,12 +295,11 @@ Your stats are already fixed, so this page sets them aside.
           <tr><td>7</td><td class="num">175%</td><td class="num">+10.0%</td><td class="num">140%</td><td class="num">+9.1%</td></tr>
         </tbody>
       </table></div>
-      <p>Up to 3 copies can come from the lead team, then up to 4 from joiners, so 7 is the most a group can hold. Copy 1 (highlighted) is a skill going into an empty group. A fresh 20% (+20%) ties a 25% that would be copy 2, and beats any 25% that would be copy 3 or later. Within one group, every 25% copy still adds the same 25 points: with 100 damage, copy 1 takes it to 125 and copy 2 to 150. The percentage shrinks because each copy is measured against a bigger total. The same copy in a different group would multiply instead (125 × 1.25 = 156.25), so crowding costs about 6 damage per 100 here, and more with each copy.</p>
-      <div class="label">Your lead team: pick a group</div>
-      <p>Bonuses to the same stat (attack, lethality, defense, health, and so on) add together inside one bucket. The buckets then multiply together for the final result. So each extra copy in a bucket is a smaller step up, and a joiner only adds its full card value when its bucket is empty.</p>
-      <label class="pick" style="max-width:420px"><span class="label">Skill group</span><select id="crowd-id"></select></label>
-      <div class="scroll"><table id="crowd-t"><thead><tr><th>Row</th><th>In the group</th><th class="num">Group total</th><th class="num">This step adds</th><th class="num">Joiners so far</th></tr></thead><tbody></tbody></table></div>
-      <p class="hint">Row 0 is the lead team (rally or garrison): every skill its three heroes have in this group. Rows 1–4 are joiners added one at a time; only 4 joiner skills count. Real gain is how much that row raises the result. For debuffs, "enemy left" shows the same thing from their side. A −25% card (Ava) leaves them 80%, the same as +25% for you, not 75%. A −20% card (Fahd, Eric) leaves 83%, the same as +20%.</p>
+      <p>The lead team can bring up to 3 copies and joiners up to 4, so 7 is the most. A 20% skill in an empty bucket ties a 25% skill that would be copy 2, and beats one that would be copy 3 or later.</p>
+      <div class="label">Your lead team: pick a bucket</div>
+      <label class="pick" style="max-width:420px"><span class="label">Skill bucket</span><select id="crowd-id"></select></label>
+      <div class="scroll"><table id="crowd-t"><thead><tr><th>Row</th><th>In the bucket</th><th class="num">Bucket total</th><th class="num">This step adds</th><th class="num">Joiners so far</th></tr></thead><tbody></tbody></table></div>
+      <p class="hint">Row 0 is the lead team (rally or garrison): every skill its three heroes have in this bucket. Rows 1–4 are joiners added one at a time; only 4 joiner skills count. Real gain is how much that row raises the result. For debuffs, "enemy left" shows the same thing from their side. A −25% card (Ava) leaves them 80%, the same as +25% for you, not 75%. A −20% card (Fahd, Eric) leaves 83%, the same as +20%.</p>
       <p id="crowd-say"></p>
     </div>
   </details>
@@ -309,7 +314,7 @@ Your stats are already fixed, so this page sets them aside.
 Start             1,500 ÷ 4,000 = 0.375
 You ×1.25         1,875 ÷ 4,000 = 0.469
 Them ÷1.25        1,500 ÷ 3,200 = 0.469   same result</pre>
-      <p>So the size of anyone's stats never decides between a buff and a debuff. Two things do: the size of the skill (Fahd and Eric are 20%, so they divide by 1.2), and how full its group already is.</p>
+      <p>So the size of anyone's stats never decides between a buff and a debuff. Two things do: the size of the skill (Fahd and Eric are 20%, so they divide by 1.2), and how full its bucket already is.</p>
       <p><b>Takeaway: always pick the joiner with the largest relative increase</b>, whether it buffs you or debuffs them.</p>
     </div>
   </details>
@@ -317,9 +322,17 @@ Them ÷1.25        1,500 ÷ 3,200 = 0.469   same result</pre>
   <details id="notes-sec">
     <summary>Notes and assumptions</summary>
     <div class="inner notes">
-    <p><b>Left out on purpose:</b> Vivian. Her card is a flat "enemy damage taken +25%" in Petra's skill group. Whether she adds anything when a Petra is in the same rally, or whether two Vivians add, has not been tested, and players report mixed results with her in Bear. Sloth and Frakinator's 57-billion-run sim (Nov 2026) never put her in a top Bear team, though they say their model of her skill is still rough. Left out until a battle test settles it. Marlin: his card is "40% chance: damage dealt +50%", about 20% on average. He never makes a PvP best four, because there are always 25% skills in open groups. In Bear his skill group is rare among lead teams, so Sloth and Frakinator's sim puts him in some top Bear teams; nobody has published that group, so he is left out of the pool. Thrud and Alcar, because their skills only reach some troop types; joiners here are picked to work with any formation. Liz: her 50% chance each turn of lethality +50% averages 25%, the same as Chenko or Yeonwoo (Sloth, Nov 2026), but theirs is a steady 25% every turn, so use them for consistent results. Amadeus, because Chenko and Yeonwoo give the same 25% lethality and he is usually kept as a lead hero.</p>
-    <p><b>Petra:</b> her skill makes one 50% check per troop type; if any check succeeds, the +50% applies. With 3 types she triggers 87.5% of the time (about 43.75% on average), with 2 types 75% (about 37.5%). It is its own skill group ("enemy damage taken up"), separate from lethality, so she never crowds Chenko or Yeonwoo. The group does nothing on the first turn of a battle; Bear lasts 10 rounds, so her Bear value is 9/10 of the above (39.4% with 3 types). PvP battles can run 20, 30 or more rounds, so the delay matters little and her PvP value is not reduced. Source: Sloth and Frakinator's engineered test battles (2026). Only one Petra counts, and she is dropped if the lead team already has her. Zoe's third skill (Infinite Arsenal) is the same skill in the same group, so a Zoe lead also drops Petra as a joiner; together they only add more rolls of one effect (under 5% in Bear). Source: Sloth's Zoe video (Nov 2026). The troop types picker at the top only changes this Petra number.</p>
-    <p><b>Consistent results:</b> joiners are picked for consistent, repeatable results, so chance-based skills are normally left out. Petra is the exception: 87.5% is close to always on, where other chance skills can be as low as 40%. Most chance and turn-based lead skills (for example "40% chance: damage dealt +50%") are listed but not counted, because nobody has published their skill group.</p>
+    <p><b>Left out on purpose:</b></p>
+    <ul>
+      <li><b>Vivian:</b> she shares Petra's bucket, and nobody has tested whether she adds to a Petra or to a second Vivian. Player results in Bear are mixed, and Sloth and Frakinator's sim (Nov 2026, their model of her is still rough) never put her in a top Bear team.</li>
+      <li><b>Marlin:</b> his 40% chance of damage dealt +50% averages about 20%, so he never makes a PvP best four. Sloth and Frakinator's sim puts him in some top Bear teams, but nobody has published his bucket.</li>
+      <li><b>Thrud and Alcar:</b> their skills only reach some troop types, and joiners here are picked to work with any formation.</li>
+      <li><b>Liz:</b> her lethality +50% at 50% chance averages 25% (Sloth, Nov 2026). Chenko and Yeonwoo give a steady 25%.</li>
+      <li><b>Amadeus:</b> he is usually kept as a lead, and Chenko and Yeonwoo give the same 25% lethality.</li>
+    </ul>
+    <p><b>Exact ties:</b> the best four is always the highest total. When lineups tie, we show the one with the fewest different heroes, then in PvP the one with heroes rated higher in Likely wanted, then the easiest to get: fewer recent heroes (the two newest generations, not counting Hero Roulette heroes), then epics first, Hero Roulette heroes next, and other mythics last (they cost general shards). Among those mythics, the longer a hero has been out, the more likely someone has it at 4 stars.</p>
+    <p><b>Petra:</b> her skill makes one 50% check per troop type; if any check succeeds, the +50% applies. With 3 types she triggers 87.5% of the time (about 43.75% on average), with 2 types 75% (about 37.5%). It is its own skill bucket ("enemy damage taken up"), separate from lethality, so she never crowds Chenko or Yeonwoo. The bucket does nothing on the first turn of a battle; Bear lasts 10 rounds, so her Bear value is 9/10 of the above (39.4% with 3 types). PvP battles can run 20, 30 or more rounds, so the delay matters little and her PvP value is not reduced. Source: Sloth and Frakinator's engineered test battles (2026). Only one Petra counts, and she is dropped if the lead team already has her. Zoe's third skill (Infinite Arsenal) is the same skill in the same bucket, so a Zoe lead also drops Petra as a joiner; together they only add more rolls of one effect (under 5% in Bear). Source: Sloth's Zoe video (Nov 2026). The troop types picker at the top only changes this Petra number.</p>
+    <p><b>Consistent results:</b> joiners are picked for consistent, repeatable results, so chance-based skills are normally left out. Petra is the exception: 87.5% is close to always on, where other chance skills can be as low as 40%. Most chance and turn-based lead skills (for example "40% chance: damage dealt +50%") are listed but not counted, because nobody has published their skill bucket.</p>
     <p><b>Short on Avas?</b> Sloth (Nov 2026) says one attack-up joiner (Amane) plus one lethality-up joiner (Chenko) in place of two Avas gets about 96-97% of the top Gen 8 Bear team. On this page, swapping both Avas in the best four for Amane + Chenko keeps 95.1% with Amadeus/Ava/Luna leading, and 88.8% with Amadeus/Petra/Luna leading (Avas matter more when Petra leads).</p>
     <p><b>Which joiners count:</b> four joiner skills, highest level first: level 5 skills, then the next highest level if there aren't four. This page assumes all four are level 5 (the hero is 4-star or better), so each brings the full % on its card.</p>
     <p><b>Assumed:</b> in PvP, offense and defense are valued equally, because both are in play every battle.</p>
@@ -396,6 +409,7 @@ Them ÷1.25        1,500 ÷ 3,200 = 0.469   same result</pre>
       ? 'Bear is one-sided, so damage output is what matters.'
       : 'PvP: both sides attack every round, so offense and defense both count.';
 
+    $('lead-tip').hidden = state.mode !== 'bear';
     var g = C.leaderGroups(data, state.leads, o);
     var nextPct = {};
     Object.keys(EXAMPLE).forEach(function (id) { nextPct[id] = EXAMPLE[id][1]; });
@@ -405,13 +419,13 @@ Them ÷1.25        1,500 ÷ 3,200 = 0.469   same result</pre>
     var withBest = C.teamGroups(data, state.leads, top.team, o);
     var tot = function (pct) { pct = pct || 0; return '+' + (pct % 1 ? pct.toFixed(1) : pct) + '%<br><span class="hint">×' + (1 + pct / 100).toFixed(2) + '</span>'; };
     var leadAll = C.product(g), bestAll = C.product(withBest);
-    $('fill').querySelector('tfoot').innerHTML = '<tr><td colspan="2"><b>All groups combined</b> <span class="hint">(groups multiply)</span></td>' +
+    $('fill').querySelector('tfoot').innerHTML = '<tr><td colspan="2"><b>All buckets combined</b> <span class="hint">(buckets multiply)</span></td>' +
       '<td class="num"><b>×' + leadAll.toFixed(2) + '</b></td><td class="num"><b>×' + bestAll.toFixed(2) + '</b></td></tr>';
     $('lead-skills').querySelector('tbody').innerHTML = state.leads.map(function (name) {
       var l = data.leaders.find(function (h) { return h.hero === name; });
       return l.skills.map(function (sk, k) {
         var ids = sk.effects ? sk.effects.map(function (e) { return e.id; }) : [sk.id];
-        var grp = ids[0] === 'other' ? '<span class="empty">' + (/construction/i.test(sk.text) ? 'Not a battle skill' : /chance|every|turn/i.test(sk.text) ? 'Chance or turn-based, not counted' : /^(infantry|cavalry|archers)|vs (archers|infantry|cavalry)/i.test(sk.text) ? 'Some troop types only, not counted' : 'Group unknown, not counted') + '</span>' : ids.map(function (id) {
+        var grp = ids[0] === 'other' ? '<span class="empty">' + (/construction/i.test(sk.text) ? 'Not a battle skill' : /chance|every|turn/i.test(sk.text) ? 'Chance or turn-based, not counted' : /^(infantry|cavalry|archers)|vs (archers|infantry|cavalry)/i.test(sk.text) ? 'Some troop types only, not counted' : 'Bucket unknown, not counted') + '</span>' : ids.map(function (id) {
           var off = o.mode === 'bear' && side(id) !== 'off';
           return '<span class="sw ' + side(id) + '"></span>' + esc(groupName(id)) + 
             (off ? ' <span class="hint">(no effect in Bear)</span>' : '');
@@ -443,20 +457,22 @@ Them ÷1.25        1,500 ÷ 3,200 = 0.469   same result</pre>
       }).join('');
 
     $('best-x').textContent = x(top.value);
-    var picked = [];
+    var picked = [], newestGen = Math.min(o.maxGen, Math.max.apply(null, data.joiners.map(function (j) { return j.gen || 0; })));
     $('best-rows').innerHTML = C.breakdown(data, state.leads, top.team, o).map(function (r) {
       var fmt = function (v) { return v.toFixed(v % 1 ? 1 : 0); };
       var why = r.ids.length ? r.ids.map(function (e) {
         return esc(groupName(e.id)) +  ': ' +
-          (e.overlaps.length ? 'overlaps ' + e.overlaps.map(esc).join(', ') : 'open group') + ', ' +
+          (e.overlaps.length ? 'overlaps ' + e.overlaps.map(esc).join(', ') : 'open bucket') + ', ' +
           fmt(e.before) + '% → ' + fmt(e.before + e.pct) + '%';
-      }).join('<br>') : 'No group counts in this battle type';
+      }).join('<br>') : 'No bucket counts in this battle type';
       if (r.joiner.short) why += '<br>' + esc(r.joiner.short);
       // Who else could fill this slot, given the picks above it.
       var same = C.rankNext(data, state.leads, picked, o).filter(function (c) {
         return c.joiner.hero !== r.joiner.hero && Math.abs(c.value - r.value) < 0.0005;
       }).map(function (c) { return c.joiner.hero; });
       picked.push(r.joiner);
+      var hard = C.hardReason(r.joiner, newestGen);
+      if (hard) why += '<br><b>Harder to fill:</b> ' + esc(hard) + '.';
       if (same.length) why += '<br><span class="hint">Same value instead: ' + same.map(esc).join(', ') + '</span>';
       return '<div class="row"><span class="name">' + (picked.length) + '. ' + esc(r.joiner.hero) + '</span><span class="val">' + pctAdded(r.value) +
         '</span><span class="why">' + why + '</span></div>';
@@ -492,8 +508,9 @@ Them ÷1.25        1,500 ÷ 3,200 = 0.469   same result</pre>
     var alts = best.slice(1).filter(function (b) { var k = sig(b.team); if (seen[k]) return false; seen[k] = true; return true; }).slice(0, 4);
     var slot = function (j) { var s = sameAs[C.abilityKey(j)] || [j.hero]; return s.length > 1 ? s.map(esc).join('/') : esc(j.hero); };
     $('alts').innerHTML = alts.map(function (b) {
-      var tie = Math.abs(b.value - top.value) < 1e-9, up = b.value - top.value > 1e-9;
-      return '<span class="val">' + x(b.value) + (tie ? ' <b>exact tie</b>' : up ? ' <b>' + ((b.value / top.value - 1) * 100).toFixed(2) + '% higher, harder to fill</b>' : '') + '</span><span>' + b.team.map(slot).join(', ') + '</span>';
+      var tie = Math.abs(b.value - top.value) < 1e-9;
+      var gap = tie ? 'same total' : ((1 - b.value / top.value) * 100).toFixed(1) + '% lower';
+      return '<span class="val">' + x(b.value) + '</span><span>' + b.team.map(slot).join(', ') + ' <span class="hint">(' + gap + ')</span></span>';
     }).join('');
 
     var singles = C.singlePicks(data, state.leads, o);
@@ -520,7 +537,7 @@ Them ÷1.25        1,500 ÷ 3,200 = 0.469   same result</pre>
       var brings = effs.map(function (e) {
         var pct = C.effectsOf(r.joiner, o, data).filter(function (x) { return x.id === e.id; })[0].pct;
         return '<span class="sw ' + side(e.id) + '"></span>' + esc(groupName(e.id)) + ' +' + (pct % 1 ? pct.toFixed(1) : pct) + '%' +
-          ' <span class="hint">(' + (holders(e.id).length ? 'overlaps ' + holders(e.id).map(esc).join(', ') : 'open group') + ')</span>';
+          ' <span class="hint">(' + (holders(e.id).length ? 'overlaps ' + holders(e.id).map(esc).join(', ') : 'open bucket') + ')</span>';
       }).join('<br>');
       if (r.joiner.petra) brings += '<br><span class="hint">chance skill, average value</span>';
       return '<tr><td>' + brings + '</td><td>' + rowsBy[key].heroes.map(esc).join(', ') + '</td><td class="num">' +
@@ -670,7 +687,7 @@ Them ÷1.25        1,500 ÷ 3,200 = 0.469   same result</pre>
     var leadCard = leadRows.reduce(function (a, r) { return a + r.pct; }, 0);
     var copies = leadRows.length === 0 ? 'none' : leadRows.length === 1 ? 'copy 1' : 'copies 1–' + leadRows.length;
     var html = '<tr><td>0</td><td><b>Lead team</b> (' + copies + ')<br><span class="hint">' +
-      (leadRows.length ? leadRows.map(function (r) { return 'Copy ' + r.n + ': ' + esc(r.label) + ' +' + r.pct + '% → real gain ' + pctAdded(r.marginal); }).join('<br>') : 'Nothing in this group') +
+      (leadRows.length ? leadRows.map(function (r) { return 'Copy ' + r.n + ': ' + esc(r.label) + ' +' + r.pct + '% → real gain ' + pctAdded(r.marginal); }).join('<br>') : 'Nothing in this bucket') +
       '</span></td>' + cell(leadCard ? '+' + leadCard + '%' : '—') + cell(pctAdded(leadEnd)) + left(leadEnd) + cell(total(leadEnd)) + '</tr>';
     rows.forEach(function (r, i) {
       html += '<tr><td>' + (i + 1) + '</td><td>' + esc(r.label) + ' <span class="hint">(copy ' + r.n + ')</span></td>' + cell('+' + r.pct + '%') +
@@ -679,8 +696,7 @@ Them ÷1.25        1,500 ÷ 3,200 = 0.469   same result</pre>
     $('crowd-t').querySelector('tbody').innerHTML = html;
     var four = rows[rows.length - 1].sinceLeader;
     $('crowd-say').textContent = 'Four ' + hero + 's carry +' + (4 * pct) + '% on their cards. On top of this lead team their real gain is ' + pctAdded(four) +
-      (from.length ? ', because the lead team already holds copies 1–' + from.length + ' of this group.' : '. The group starts empty, so only the stacking among the four joiners shrinks it.') +
-      ' Within one bucket the cards add (two 25% cards make +50%); each step just looks smaller because it is measured against a bigger total.';
+      (from.length ? ', because the lead team already holds copies 1–' + from.length + ' of this bucket.' : '. The bucket starts empty, so only the stacking among the four joiners shrinks it.');
   }
 
   // Lead dropdowns list only heroes released by the picked generation. A lead that is
